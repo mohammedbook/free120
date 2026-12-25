@@ -1,0 +1,25 @@
+{
+  "name": "Free 120 Review",
+  "short_name": "Free 120",
+  "description": "Lean NBME-style Step 1 Free 120 review app",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11161f",
+  "theme_color": "#161c26",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

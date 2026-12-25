@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1e2530" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Free 120" />
+  <title>Free 120 — NBME Review</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Compact NBME Top Bar -->
+    <header class="topbar">
+      <button id="blockBtn" class="tb-btn tb-block" type="button" aria-label="Select block">
+        <span id="blockLabel">Block 1</span>
+        <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div id="counterBox" class="tb-counter" role="button" tabindex="0" aria-label="Jump to question">
+        <span id="counterText">1 of 20</span>
+      </div>
+
+      <button id="reviewBtn" class="tb-btn tb-review" type="button">
+        Item Review
+      </button>
+    </header>
+
+    <!-- Main Scrollable Reading Area -->
+    <main id="content" class="content">
+      <article id="questionWrap" class="question-wrap">
+        <!-- Clinical Image (if any) -->
+        <figure id="stemImgWrap" class="stem-img-wrap hidden">
+          <img id="stemImg" class="stem-img" alt="Clinical image" />
+          <figcaption class="img-hint">Tap image to zoom</figcaption>
+        </figure>
+
+        <!-- Question Stem (highlightable) -->
+        <section id="stemZone" class="stem" data-hl-zone="stem"></section>
+
+        <!-- Tabular Choice Headers (only for 4 tabular questions) -->
+        <div id="choiceHeaders" class="choice-headers hidden"></div>
+
+        <!-- Answer Options -->
+        <section id="choicesZone" class="choices" aria-label="Answer choices"></section>
+
+        <!-- Correct / Incorrect Status Box (shown when an option is marked as your answer, or in quiz mode) -->
+        <div id="statusBox" class="status-box hidden"></div>
+
+        <!-- Explanation Section -->
+        <section id="explSection" class="expl-section">
+          <h2 class="expl-title">Explanation</h2>
+          <div id="correctBanner" class="correct-banner"></div>
+          <div id="explZone" class="expl-body" data-hl-zone="expl"></div>
+        </section>
+      </article>
+    </main>
+
+    <!-- Floating Mobile-Safe Highlight Action Bar (appears above bottom bar on selection or mark tap) -->
+    <div id="hlBar" class="hl-bar hidden" role="toolbar" aria-label="Highlight controls">
+      <button id="hlActionBtn" class="hl-action-btn" type="button">Highlight</button>
+      <button id="hlCancelBtn" class="hl-cancel-btn" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- Compact NBME Bottom Bar -->
+    <footer class="bottombar">
+      <div class="nav-group">
+        <button id="prevBtn" class="nav-btn" type="button">Previous</button>
+        <button id="nextBtn" class="nav-btn" type="button">Next</button>
+      </div>
+      <button id="doneBtn" class="done-btn" type="button" aria-pressed="false" title="Mark question as reviewed">
+        <span class="done-dot"></span>
+        <span id="doneLabel">Mark Done</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Item Review / Block Picker Drawer -->
+  <div id="drawerBackdrop" class="backdrop hidden"></div>
+  <aside id="drawer" class="drawer hidden" aria-label="Item Review">
+    <div class="drawer-head">
+      <div class="drawer-title-wrap">
+        <h2 class="drawer-title">Item Review</h2>
+        <span id="drawerProgress" class="drawer-sub">0 / 120 reviewed</span>
+      </div>
+      <button id="drawerClose" class="icon-close" type="button" aria-label="Close">&times;</button>
+    </div>
+
+    <!-- Block Tabs -->
+    <div id="blockTabs" class="block-tabs" role="tablist"></div>
+
+    <!-- 20-item Grid -->
+    <div id="itemGrid" class="item-grid"></div>
+
+    <!-- Lean Controls Footer -->
+    <div class="drawer-footer">
+      <label class="mode-toggle">
+        <input id="quizModeToggle" type="checkbox" />
+        <span>Quiz mode (hide answer until tapped)</span>
+      </label>
+
+      <div class="backup-row">
+        <button id="exportBtn" class="ghost-btn" type="button">Export Backup</button>
+        <button id="importBtn" class="ghost-btn" type="button">Import Backup</button>
+        <input id="importFile" type="file" accept="application/json" class="hidden" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Image Zoom Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Zoomed image">
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close image">&times;</button>
+    <img id="lightboxImg" class="lightbox-img" alt="Zoomed clinical figure" />
+  </div>
+
+  <!-- Subtle Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
