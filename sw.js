@@ -1,4 +1,4 @@
-const CACHE_NAME = "free120-nbme-v1";
+const CACHE_NAME = "free120-nbme-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -29,6 +29,30 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  const isAppShell =
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js");
+
+  if (isAppShell) {
+    // Network-first for app shell so updates show immediately while still working offline
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Cache-first for static data & images
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

@@ -17,15 +17,10 @@
   <div id="app">
     <!-- Compact NBME Top Bar -->
     <header class="topbar">
-      <button id="blockBtn" class="tb-btn tb-block" type="button" aria-label="Select block">
-        <span id="blockLabel">Block 1</span>
-        <svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-
-      <div id="counterBox" class="tb-counter" role="button" tabindex="0" aria-label="Jump to question">
-        <span id="counterText">1 of 20</span>
+      <div class="tb-status" aria-live="polite">
+        <span id="blockLabel" class="tb-block-text">Block 1</span>
+        <span class="tb-sep" aria-hidden="true">&middot;</span>
+        <span id="counterText" class="tb-counter-text">1 of 20</span>
       </div>
 
       <button id="reviewBtn" class="tb-btn tb-review" type="button">
@@ -56,7 +51,6 @@
 
         <!-- Explanation Section -->
         <section id="explSection" class="expl-section">
-          <h2 class="expl-title">Explanation</h2>
           <div id="correctBanner" class="correct-banner"></div>
           <div id="explZone" class="expl-body" data-hl-zone="expl"></div>
         </section>
@@ -64,8 +58,14 @@
     </main>
 
     <!-- Floating Mobile-Safe Highlight Action Bar (appears above bottom bar on selection or mark tap) -->
-    <div id="hlBar" class="hl-bar hidden" role="toolbar" aria-label="Highlight controls">
-      <button id="hlActionBtn" class="hl-action-btn" type="button">Highlight</button>
+    <div id="hlBar" class="hl-bar hidden" role="toolbar" aria-label="Highlight colors">
+      <div class="hl-swatches">
+        <button class="hl-swatch sw-y" type="button" data-color="y" aria-label="Highlight yellow"></button>
+        <button class="hl-swatch sw-g" type="button" data-color="g" aria-label="Highlight green"></button>
+        <button class="hl-swatch sw-b" type="button" data-color="b" aria-label="Highlight blue"></button>
+        <button class="hl-swatch sw-p" type="button" data-color="p" aria-label="Highlight pink"></button>
+      </div>
+      <button id="hlRemoveBtn" class="hl-remove-btn hidden" type="button">Remove</button>
       <button id="hlCancelBtn" class="hl-cancel-btn" type="button" aria-label="Dismiss">&times;</button>
     </div>
 

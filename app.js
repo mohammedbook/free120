@@ -3,9 +3,7 @@
 
   // DOM refs
   const $ = (id) => document.getElementById(id);
-  const blockBtn = $("blockBtn");
   const blockLabel = $("blockLabel");
-  const counterBox = $("counterBox");
   const counterText = $("counterText");
   const reviewBtn = $("reviewBtn");
   const contentEl = $("content");
@@ -24,7 +22,8 @@
   const doneLabel = $("doneLabel");
 
   const hlBar = $("hlBar");
-  const hlActionBtn = $("hlActionBtn");
+  const hlSwatches = Array.from(hlBar.querySelectorAll(".hl-swatch"));
+  const hlRemoveBtn = $("hlRemoveBtn");
   const hlCancelBtn = $("hlCancelBtn");
 
   const drawerBackdrop = $("drawerBackdrop");
@@ -106,26 +105,51 @@
     return questions.findIndex((item) => item.id === q.id);
   }
 
-  // ---------- Highlighting Engine (Text-Offset Anchored) ----------
+  // ---------- Highlighting Engine (Text-Offset Anchored, Multi-Color) ----------
+  const VALID_COLORS = new Set(["y", "g", "b", "p"]);
+
   function getZoneElement(zoneName) {
     return zoneName === "stem" ? stemZone : explZone;
   }
 
-  function mergeRanges(ranges) {
-    if (!ranges.length) return [];
-    const sorted = ranges
-      .filter((r) => Array.isArray(r) && r.length === 2 && r[1] > r[0])
-      .map((r) => [Math.max(0, r[0]), r[1]])
-      .sort((a, b) => a[0] - b[0]);
+  function normalizeRanges(ranges) {
+    if (!Array.isArray(ranges) || !ranges.length) return [];
+    const cleaned = [];
+    for (const r of ranges) {
+      if (!Array.isArray(r) || r.length < 2) continue;
+      const s = Math.max(0, Number(r[0]));
+      const e = Number(r[1]);
+      if (!(e > s)) continue;
+      const c = VALID_COLORS.has(r[2]) ? r[2] : "y";
+      cleaned.push([s, e, c]);
+    }
+    cleaned.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    // Merge adjacent/overlapping ranges of the same color
     const out = [];
-    for (const [s, e] of sorted) {
-      if (!out.length || s > out[out.length - 1][1]) {
-        out.push([s, e]);
-      } else {
+    for (const [s, e, c] of cleaned) {
+      if (out.length && out[out.length - 1][2] === c && s <= out[out.length - 1][1]) {
         out[out.length - 1][1] = Math.max(out[out.length - 1][1], e);
+      } else {
+        out.push([s, e, c]);
       }
     }
     return out;
+  }
+
+  function addColoredRange(existing, ns, ne, nc) {
+    const base = normalizeRanges(existing);
+    const trimmed = [];
+    for (const [s, e, c] of base) {
+      if (e <= ns || s >= ne) {
+        trimmed.push([s, e, c]);
+      } else {
+        // New highlight overwrites overlapping portion cleanly
+        if (s < ns) trimmed.push([s, ns, c]);
+        if (e > ne) trimmed.push([ne, e, c]);
+      }
+    }
+    trimmed.push([ns, ne, nc]);
+    return normalizeRanges(trimmed);
   }
 
   function getTextOffsetInContainer(container, targetNode, targetOffset) {
@@ -138,7 +162,6 @@
       }
       offset += node.nodeValue.length;
     }
-    // Fallback if targetNode is an element node inside container
     if (container.contains(targetNode)) {
       const range = document.createRange();
       range.setStart(container, 0);
@@ -150,10 +173,9 @@
 
   function applyHighlightsToZone(zoneName, ranges) {
     const container = getZoneElement(zoneName);
-    const merged = mergeRanges(ranges || []);
+    const merged = normalizeRanges(ranges || []);
     if (!merged.length) return;
 
-    // Collect text nodes with their cumulative start/end offsets first
     const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
     const textNodes = [];
     let pos = 0;
@@ -166,17 +188,15 @@
       }
     }
 
-    // Wrap intersecting slices from back to front so DOM mutations don't invalidate earlier nodes
     for (let i = textNodes.length - 1; i >= 0; i--) {
       const tn = textNodes[i];
-      // Find all highlight ranges overlapping this text node
       const overlaps = [];
       for (let rIdx = 0; rIdx < merged.length; rIdx++) {
-        const [rs, re] = merged[rIdx];
+        const [rs, re, rc] = merged[rIdx];
         const s = Math.max(rs, tn.start);
         const e = Math.min(re, tn.end);
         if (e > s) {
-          overlaps.push({ localStart: s - tn.start, localEnd: e - tn.start, rangeIdx: rIdx });
+          overlaps.push({ localStart: s - tn.start, localEnd: e - tn.start, rangeIdx: rIdx, color: rc });
         }
       }
       if (!overlaps.length) continue;
@@ -189,9 +209,10 @@
           frag.appendChild(document.createTextNode(text.slice(cursor, ov.localStart)));
         }
         const mark = document.createElement("mark");
-        mark.className = "hl";
+        mark.className = `hl hl-${ov.color}`;
         mark.dataset.zone = zoneName;
         mark.dataset.hlIdx = String(ov.rangeIdx);
+        mark.dataset.hlColor = ov.color;
         mark.textContent = text.slice(ov.localStart, ov.localEnd);
         frag.appendChild(mark);
         cursor = ov.localEnd;
@@ -205,6 +226,8 @@
 
   function hideHlBar() {
     hlBar.classList.add("hidden");
+    hlRemoveBtn.classList.add("hidden");
+    hlSwatches.forEach((b) => b.classList.remove("active"));
     pendingSelection = null;
     activeMarkToRemove = null;
     document.querySelectorAll("mark.hl.hl-focus").forEach((m) => m.classList.remove("hl-focus"));
@@ -242,38 +265,39 @@
     activeMarkToRemove = null;
     document.querySelectorAll("mark.hl.hl-focus").forEach((m) => m.classList.remove("hl-focus"));
     pendingSelection = { zone: zoneEl.dataset.hlZone, start, end };
-    hlActionBtn.textContent = "Highlight";
-    hlActionBtn.classList.remove("remove");
+    hlSwatches.forEach((b) => b.classList.remove("active"));
+    hlRemoveBtn.classList.add("hidden");
     hlBar.classList.remove("hidden");
   }
 
-  function commitHighlight() {
+  function applyHighlightColor(color) {
     const q = getCurrentQuestion();
     if (!q) return;
 
+    // Re-color an existing tapped highlight
     if (activeMarkToRemove) {
       const { zone, index } = activeMarkToRemove;
       const qhl = state.highlights[q.id];
       if (qhl && Array.isArray(qhl[zone])) {
-        qhl[zone].splice(index, 1);
-        if (!qhl.stem?.length && !qhl.expl?.length) {
-          delete state.highlights[q.id];
+        const list = normalizeRanges(qhl[zone]);
+        if (list[index]) {
+          list[index][2] = color;
+          qhl[zone] = normalizeRanges(list);
+          saveState();
         }
-        saveState();
       }
       hideHlBar();
       renderZonesOnly(q);
       return;
     }
 
+    // Create a new highlight from current text selection
     if (!pendingSelection) return;
     const { zone, start, end } = pendingSelection;
     if (!state.highlights[q.id]) {
       state.highlights[q.id] = { stem: [], expl: [] };
     }
-    const arr = state.highlights[q.id][zone] || [];
-    arr.push([start, end]);
-    state.highlights[q.id][zone] = mergeRanges(arr);
+    state.highlights[q.id][zone] = addColoredRange(state.highlights[q.id][zone] || [], start, end, color);
     saveState();
 
     const sel = window.getSelection();
@@ -282,11 +306,32 @@
     renderZonesOnly(q);
   }
 
+  function removeActiveHighlight() {
+    const q = getCurrentQuestion();
+    if (!q || !activeMarkToRemove) return;
+    const { zone, index } = activeMarkToRemove;
+    const qhl = state.highlights[q.id];
+    if (qhl && Array.isArray(qhl[zone])) {
+      const list = normalizeRanges(qhl[zone]);
+      list.splice(index, 1);
+      qhl[zone] = list;
+      if (!qhl.stem?.length && !qhl.expl?.length) {
+        delete state.highlights[q.id];
+      }
+      saveState();
+    }
+    hideHlBar();
+    renderZonesOnly(q);
+  }
+
   // ---------- Render Question ----------
   function buildExplanationInnerHtml(q) {
-    let html = q.explanationHtml || "";
+    let html = "";
     if (q.takeawayHtml) {
-      html += `<div class="expl-subhead">Key Takeaway</div><div class="takeaway-box">${q.takeawayHtml}</div>`;
+      html += `<div class="expl-subhead" style="margin-top:0">Key Takeaway</div><div class="takeaway-box">${q.takeawayHtml}</div>`;
+    }
+    if (q.explanationHtml) {
+      html += `<div class="expl-subhead">Explanation</div>${q.explanationHtml}`;
     }
     if (q.wrongChoices && q.wrongChoices.length) {
       html += `<div class="expl-subhead">Why the Other Choices Are Wrong</div>`;
@@ -583,8 +628,6 @@
   }
 
   // ---------- Event Wiring ----------
-  blockBtn.addEventListener("click", openDrawer);
-  counterBox.addEventListener("click", openDrawer);
   reviewBtn.addEventListener("click", openDrawer);
   drawerClose.addEventListener("click", closeDrawer);
   drawerBackdrop.addEventListener("click", closeDrawer);
@@ -625,33 +668,36 @@
     selTimer = setTimeout(checkSelection, 80);
   });
 
-  // Tap existing highlight to remove it
+  // Tap existing highlight to re-color or remove it
   contentEl.addEventListener("click", (e) => {
     const mark = e.target.closest("mark.hl");
     if (!mark) {
       if (activeMarkToRemove) hideHlBar();
       return;
     }
-    // Ignore if user is dragging a fresh selection
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) return;
 
     const zone = mark.dataset.zone;
     const idx = Number(mark.dataset.hlIdx);
+    const curColor = mark.dataset.hlColor || "y";
     document.querySelectorAll("mark.hl.hl-focus").forEach((m) => m.classList.remove("hl-focus"));
     document.querySelectorAll(`mark.hl[data-zone="${zone}"][data-hl-idx="${idx}"]`).forEach((m) =>
       m.classList.add("hl-focus")
     );
     pendingSelection = null;
     activeMarkToRemove = { zone, index: idx };
-    hlActionBtn.textContent = "Remove Highlight";
-    hlActionBtn.classList.add("remove");
+    hlSwatches.forEach((b) => b.classList.toggle("active", b.dataset.color === curColor));
+    hlRemoveBtn.classList.remove("hidden");
     hlBar.classList.remove("hidden");
   });
 
   // Prevent pointerdown on hlBar from clearing text selection on mobile/desktop
   hlBar.addEventListener("pointerdown", (e) => e.preventDefault());
-  hlActionBtn.addEventListener("click", commitHighlight);
+  hlSwatches.forEach((btn) => {
+    btn.addEventListener("click", () => applyHighlightColor(btn.dataset.color));
+  });
+  hlRemoveBtn.addEventListener("click", removeActiveHighlight);
   hlCancelBtn.addEventListener("click", () => {
     const sel = window.getSelection();
     if (sel) sel.removeAllRanges();

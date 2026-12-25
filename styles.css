@@ -20,9 +20,14 @@
   --blue: #4c6ef5;
   --blue-soft: #263875;
 
-  --hl-bg: rgba(250, 204, 21, 0.34);
-  --hl-border: rgba(250, 204, 21, 0.72);
-  --hl-active: rgba(250, 204, 21, 0.56);
+  --hl-y-bg: rgba(250, 204, 21, 0.30);
+  --hl-y-bd: rgba(250, 204, 21, 0.72);
+  --hl-g-bg: rgba(52, 211, 153, 0.26);
+  --hl-g-bd: rgba(52, 211, 153, 0.72);
+  --hl-b-bg: rgba(96, 165, 250, 0.28);
+  --hl-b-bd: rgba(96, 165, 250, 0.75);
+  --hl-p-bg: rgba(244, 114, 182, 0.26);
+  --hl-p-bd: rgba(244, 114, 182, 0.72);
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -61,18 +66,37 @@ html, body {
 /* ---------- Top Bar ---------- */
 .topbar {
   flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: calc(8px + var(--safe-top)) 10px 8px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: calc(8px + var(--safe-top)) 12px 8px;
   background: var(--bar);
   border-bottom: 1px solid var(--bar-border);
   z-index: 20;
 }
 
-.tb-btn, .tb-counter {
-  height: 38px;
+.tb-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.tb-sep {
+  color: var(--text-dim);
+}
+
+.tb-counter-text {
+  color: #cbd5e4;
+}
+
+.tb-btn {
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -83,18 +107,13 @@ html, body {
   border-radius: 4px;
   font-size: 13.5px;
   font-weight: 600;
-  padding: 0 11px;
+  padding: 0 12px;
   cursor: pointer;
   user-select: none;
 }
 
-.tb-btn:active, .tb-counter:active {
+.tb-btn:active {
   background: #384254;
-}
-
-.tb-counter {
-  width: 100%;
-  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Main Scroll Content ---------- */
@@ -446,18 +465,39 @@ html, body {
   margin: 0;
 }
 
-/* ---------- Text Highlights ---------- */
+/* ---------- Text Highlights (4 chill colors) ---------- */
 mark.hl {
-  background: var(--hl-bg);
+  background: var(--hl-y-bg);
   color: inherit;
-  border-bottom: 1.5px solid var(--hl-border);
+  border-bottom: 1.5px solid var(--hl-y-bd);
   border-radius: 2px;
   padding: 0 1px;
   cursor: pointer;
 }
 
+mark.hl.hl-y {
+  background: var(--hl-y-bg);
+  border-bottom-color: var(--hl-y-bd);
+}
+
+mark.hl.hl-g {
+  background: var(--hl-g-bg);
+  border-bottom-color: var(--hl-g-bd);
+}
+
+mark.hl.hl-b {
+  background: var(--hl-b-bg);
+  border-bottom-color: var(--hl-b-bd);
+}
+
+mark.hl.hl-p {
+  background: var(--hl-p-bg);
+  border-bottom-color: var(--hl-p-bd);
+}
+
 mark.hl.hl-focus {
-  background: var(--hl-active);
+  filter: brightness(1.35);
+  outline: 1px solid rgba(255, 255, 255, 0.45);
 }
 
 /* Floating Mobile-Safe Highlight Dock */
@@ -468,34 +508,59 @@ mark.hl.hl-focus {
   bottom: calc(64px + var(--safe-bottom));
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   background: #1d2634;
   border: 1px solid #485873;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.58);
   border-radius: 999px;
-  padding: 5px 6px 5px 8px;
+  padding: 6px 8px 6px 10px;
   z-index: 40;
 }
 
-.hl-action-btn {
-  background: #eab308;
-  color: #11161f;
+.hl-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hl-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s ease, border-color 0.1s ease;
+}
+
+.hl-swatch:active {
+  transform: scale(0.92);
+}
+
+.hl-swatch.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.22);
+}
+
+.hl-swatch.sw-y { background: #eab308; }
+.hl-swatch.sw-g { background: #34d399; }
+.hl-swatch.sw-b { background: #60a5fa; }
+.hl-swatch.sw-p { background: #f472b6; }
+
+.hl-remove-btn {
+  background: #b91c1c;
+  color: #fff;
   border: none;
   border-radius: 999px;
-  padding: 7px 15px;
-  font-size: 13.5px;
+  padding: 6px 12px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
 }
 
-.hl-action-btn.remove {
-  background: #dc2626;
-  color: #fff;
-}
-
 .hl-cancel-btn {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: none;
   background: transparent;
