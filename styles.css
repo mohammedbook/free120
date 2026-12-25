@@ -356,6 +356,11 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.cols-5 { grid-template-columns: repeat(5, 1fr); }
+
 /* ---------- Status Box (Correct / Incorrect) ---------- */
 .status-box {
   padding: 12px 14px;
@@ -433,6 +438,14 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #8fa6c9;
+}
+
+.expl-subhead-first {
+  margin-top: 0;
+}
+
+.load-error {
+  color: var(--red);
 }
 
 .takeaway-box {

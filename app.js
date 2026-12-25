@@ -72,22 +72,65 @@
     highlights: {},  // { [qid]: { stem: [[s,e],...], expl: [[s,e],...] } }
   };
 
+  const VALID_COLORS = new Set(["y", "g", "b", "p"]);
+  const QID_RE = /^b[1-6]q([1-9]|1[0-9]|20)$/;
+  const ANS_RE = /^[A-H]$/;
+  const MAX_BACKUP_BYTES = 512 * 1024;
+
+  function sanitizeState(raw) {
+    const clean = {
+      block: 1,
+      qnum: 1,
+      scrollY: 0,
+      quizMode: false,
+      answers: {},
+      reviewed: {},
+      highlights: {},
+    };
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return clean;
+
+    const b = Number(raw.block);
+    const q = Number(raw.qnum);
+    if (Number.isInteger(b) && b >= 1 && b <= 6) clean.block = b;
+    if (Number.isInteger(q) && q >= 1 && q <= 20) clean.qnum = q;
+    const sy = Number(raw.scrollY);
+    if (Number.isFinite(sy) && sy >= 0 && sy < 100000) clean.scrollY = Math.round(sy);
+    clean.quizMode = Boolean(raw.quizMode);
+
+    if (raw.answers && typeof raw.answers === "object" && !Array.isArray(raw.answers)) {
+      for (const [k, v] of Object.entries(raw.answers)) {
+        if (QID_RE.test(k) && typeof v === "string" && ANS_RE.test(v)) {
+          clean.answers[k] = v;
+        }
+      }
+    }
+
+    if (raw.reviewed && typeof raw.reviewed === "object" && !Array.isArray(raw.reviewed)) {
+      for (const [k, v] of Object.entries(raw.reviewed)) {
+        if (QID_RE.test(k) && v === true) {
+          clean.reviewed[k] = true;
+        }
+      }
+    }
+
+    if (raw.highlights && typeof raw.highlights === "object" && !Array.isArray(raw.highlights)) {
+      for (const [k, v] of Object.entries(raw.highlights)) {
+        if (!QID_RE.test(k) || !v || typeof v !== "object" || Array.isArray(v)) continue;
+        const stem = normalizeRanges(Array.isArray(v.stem) ? v.stem.slice(0, 200) : []);
+        const expl = normalizeRanges(Array.isArray(v.expl) ? v.expl.slice(0, 200) : []);
+        if (stem.length || expl.length) {
+          clean.highlights[k] = { stem, expl };
+        }
+      }
+    }
+    return clean;
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        state = {
-          block: Number(parsed.block) >= 1 && Number(parsed.block) <= 6 ? Number(parsed.block) : 1,
-          qnum: Number(parsed.qnum) >= 1 && Number(parsed.qnum) <= 20 ? Number(parsed.qnum) : 1,
-          scrollY: Number(parsed.scrollY) || 0,
-          quizMode: Boolean(parsed.quizMode),
-          answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {},
-          reviewed: parsed.reviewed && typeof parsed.reviewed === "object" ? parsed.reviewed : {},
-          highlights: parsed.highlights && typeof parsed.highlights === "object" ? parsed.highlights : {},
-        };
-      }
+      state = sanitizeState(JSON.parse(raw));
     } catch (_) {
       // Ignore corrupt localStorage
     }
@@ -117,8 +160,6 @@
   }
 
   // ---------- Highlighting Engine (Text-Offset Anchored, Multi-Color) ----------
-  const VALID_COLORS = new Set(["y", "g", "b", "p"]);
-
   function getZoneElement(zoneName) {
     return zoneName === "stem" ? stemZone : explZone;
   }
@@ -339,7 +380,7 @@
   function buildExplanationInnerHtml(q) {
     let html = "";
     if (q.takeawayHtml) {
-      html += `<div class="expl-subhead" style="margin-top:0">Key Takeaway</div><div class="takeaway-box">${q.takeawayHtml}</div>`;
+      html += `<div class="expl-subhead expl-subhead-first">Key Takeaway</div><div class="takeaway-box">${q.takeawayHtml}</div>`;
     }
     if (q.explanationHtml) {
       // Extract any explanation images so they appear right after Key Takeaway and before Explanation text
@@ -418,11 +459,11 @@
 
     // Tabular choice column headers
     if (q.choiceHeaders && q.choiceHeaders.length) {
-      choiceHeaders.style.gridTemplateColumns = `repeat(${q.choiceHeaders.length}, 1fr)`;
+      const colCls = `cols-${Math.min(5, Math.max(2, q.choiceHeaders.length))}`;
+      choiceHeaders.className = `choice-headers ${colCls}`;
       choiceHeaders.innerHTML = q.choiceHeaders.map((h) => `<span>${h}</span>`).join("");
-      choiceHeaders.classList.remove("hidden");
     } else {
-      choiceHeaders.classList.add("hidden");
+      choiceHeaders.className = "choice-headers hidden";
       choiceHeaders.innerHTML = "";
     }
 
@@ -448,9 +489,9 @@
 
       let bodyHtml = "";
       if (ch.cols && ch.cols.length) {
-        const colsStyle = `grid-template-columns: repeat(${ch.cols.length}, 1fr);`;
+        const colCls = `cols-${Math.min(5, Math.max(2, ch.cols.length))}`;
         const colsInner = ch.cols.map((v) => `<span>${v}</span>`).join("");
-        bodyHtml = `<span class="choice-body">${badge}<span class="choice-cols" style="${colsStyle}">${colsInner}</span></span>`;
+        bodyHtml = `<span class="choice-body">${badge}<span class="choice-cols ${colCls}">${colsInner}</span></span>`;
       } else {
         bodyHtml = `<span class="choice-body">${badge}<span class="choice-text">${ch.html || ch.text}</span></span>`;
       }
@@ -732,20 +773,18 @@
 
   function importBackupFile(file) {
     if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      showToast("Backup file too large");
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        if (!parsed || typeof parsed !== "object") throw new Error("Invalid");
-        state = {
-          block: Number(parsed.block) >= 1 && Number(parsed.block) <= 6 ? Number(parsed.block) : 1,
-          qnum: Number(parsed.qnum) >= 1 && Number(parsed.qnum) <= 20 ? Number(parsed.qnum) : 1,
-          scrollY: Number(parsed.scrollY) || 0,
-          quizMode: Boolean(parsed.quizMode),
-          answers: parsed.answers || {},
-          reviewed: parsed.reviewed || {},
-          highlights: parsed.highlights || {},
-        };
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("Invalid");
+        }
+        state = sanitizeState(parsed);
         saveState();
         renderQuestion(true);
         renderDrawer();
@@ -757,20 +796,20 @@
     reader.readAsText(file);
   }
 
-  // ---------- Event Wiring ----------
-  labBtn.addEventListener("click", openLabs);
-  labClose.addEventListener("click", closeLabs);
-  labBackdrop.addEventListener("click", closeLabs);
-  labSearch.addEventListener("input", renderLabs);
+  // ---------- Event Wiring (defensive guards) ----------
+  labBtn?.addEventListener("click", openLabs);
+  labClose?.addEventListener("click", closeLabs);
+  labBackdrop?.addEventListener("click", closeLabs);
+  labSearch?.addEventListener("input", renderLabs);
 
-  reviewBtn.addEventListener("click", openDrawer);
-  drawerClose.addEventListener("click", closeDrawer);
-  drawerBackdrop.addEventListener("click", closeDrawer);
+  reviewBtn?.addEventListener("click", openDrawer);
+  drawerClose?.addEventListener("click", closeDrawer);
+  drawerBackdrop?.addEventListener("click", closeDrawer);
 
-  prevBtn.addEventListener("click", () => stepQuestion(-1));
-  nextBtn.addEventListener("click", () => stepQuestion(1));
+  prevBtn?.addEventListener("click", () => stepQuestion(-1));
+  nextBtn?.addEventListener("click", () => stepQuestion(1));
 
-  doneBtn.addEventListener("click", () => {
+  doneBtn?.addEventListener("click", () => {
     const q = getCurrentQuestion();
     if (!q) return;
     const prevY = contentEl.scrollTop;
@@ -784,11 +823,11 @@
     renderQuestion(true);
   });
 
-  stemImg.addEventListener("click", () => {
+  stemImg?.addEventListener("click", () => {
     if (stemImg.src) openLightbox(stemImg.src, stemImg.alt);
   });
-  lightboxClose.addEventListener("click", closeLightbox);
-  lightbox.addEventListener("click", (e) => {
+  lightboxClose?.addEventListener("click", closeLightbox);
+  lightbox?.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
   });
 
@@ -881,8 +920,15 @@
     }
   });
 
-  // Service worker registration for offline mobile PWA support
+  // Service worker registration & clean auto-refresh on update
   if ("serviceWorker" in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || swRefreshing) return;
+      swRefreshing = true;
+      location.reload();
+    });
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     });
@@ -896,8 +942,12 @@
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       questions = await resp.json();
       renderQuestion(true);
+      window.__APP_READY = true;
+      if (location.search.includes("r=")) {
+        history.replaceState(null, "", location.pathname);
+      }
     } catch (err) {
-      stemZone.innerHTML = `<p style="color:#f26c7d;">Could not load questions data. Open via a web server (or deployed link) rather than directly as a file:// URL.</p>`;
+      stemZone.innerHTML = `<p class="load-error">Could not load questions data. Open via a web server (or deployed link) rather than directly as a file:// URL.</p>`;
     }
   }
 
