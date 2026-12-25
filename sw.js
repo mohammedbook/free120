@@ -1,10 +1,10 @@
-const CACHE_NAME = "free120-nbme-v6";
+const CACHE_NAME = "free120-nbme-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=5",
-  "./boot.js?v=5",
-  "./app.js?v=5",
+  "./styles.css?v=6",
+  "./boot.js?v=6",
+  "./app.js?v=6",
   "./manifest.json",
   "./data/questions.json",
   "./data/labs.json",

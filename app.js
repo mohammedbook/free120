@@ -19,11 +19,14 @@
   const explZone = $("explZone");
   const prevBtn = $("prevBtn");
   const nextBtn = $("nextBtn");
+  const starBtn = $("starBtn");
+  const starIcon = $("starIcon");
+  const missedBtn = $("missedBtn");
   const doneBtn = $("doneBtn");
   const doneLabel = $("doneLabel");
 
   const hlBar = $("hlBar");
-  const hlSwatches = Array.from(hlBar.querySelectorAll(".hl-swatch"));
+  const hlSwatches = hlBar ? Array.from(hlBar.querySelectorAll(".hl-swatch")) : [];
   const hlRemoveBtn = $("hlRemoveBtn");
   const hlCancelBtn = $("hlCancelBtn");
 
@@ -31,6 +34,9 @@
   const drawer = $("drawer");
   const drawerClose = $("drawerClose");
   const drawerProgress = $("drawerProgress");
+  const drawerFilters = $("drawerFilters");
+  const starCountEl = $("starCount");
+  const missedCountEl = $("missedCount");
   const blockTabs = $("blockTabs");
   const itemGrid = $("itemGrid");
   const quizModeToggle = $("quizModeToggle");
@@ -55,6 +61,7 @@
   let labsData = [];
   let activeLabTab = "serum";
   let drawerBlock = 1;
+  let drawerFilter = "all"; // "all" | "starred" | "missed"
   let pendingSelection = null; // { zone, start, end }
   let activeMarkToRemove = null; // { zone, index }
   let selTimer = null;
@@ -69,13 +76,24 @@
     quizMode: false,
     answers: {},     // { [qid]: "A" }
     reviewed: {},    // { [qid]: true }
-    highlights: {},  // { [qid]: { stem: [[s,e],...], expl: [[s,e],...] } }
+    starred: {},     // { [qid]: true }
+    missed: {},      // { [qid]: true } — marked as got incorrect on actual Free 120
+    highlights: {},  // { [qid]: { stem: [[s,e,c],...], expl: [[s,e,c],...] } }
   };
 
   const VALID_COLORS = new Set(["y", "g", "b", "p"]);
   const QID_RE = /^b[1-6]q([1-9]|1[0-9]|20)$/;
   const ANS_RE = /^[A-H]$/;
   const MAX_BACKUP_BYTES = 512 * 1024;
+
+  function sanitizeFlagMap(obj) {
+    const out = {};
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+    for (const [k, v] of Object.entries(obj)) {
+      if (QID_RE.test(k) && v === true) out[k] = true;
+    }
+    return out;
+  }
 
   function sanitizeState(raw) {
     const clean = {
@@ -85,6 +103,8 @@
       quizMode: false,
       answers: {},
       reviewed: {},
+      starred: {},
+      missed: {},
       highlights: {},
     };
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return clean;
@@ -105,13 +125,9 @@
       }
     }
 
-    if (raw.reviewed && typeof raw.reviewed === "object" && !Array.isArray(raw.reviewed)) {
-      for (const [k, v] of Object.entries(raw.reviewed)) {
-        if (QID_RE.test(k) && v === true) {
-          clean.reviewed[k] = true;
-        }
-      }
-    }
+    clean.reviewed = sanitizeFlagMap(raw.reviewed);
+    clean.starred = sanitizeFlagMap(raw.starred);
+    clean.missed = sanitizeFlagMap(raw.missed);
 
     if (raw.highlights && typeof raw.highlights === "object" && !Array.isArray(raw.highlights)) {
       for (const [k, v] of Object.entries(raw.highlights)) {
@@ -530,17 +546,30 @@
       explSection.classList.add("hidden");
     }
 
-    // Bottom navigation & Reviewed toggle
+    // Bottom navigation & Star / Missed / Reviewed toggles
     const idx = getIndex(q);
     prevBtn.disabled = idx <= 0;
     nextBtn.disabled = idx >= questions.length - 1;
-    nextBtn.textContent = q.qnum === 20 && q.block < 6 ? "Next Block" : "Next";
-    prevBtn.textContent = q.qnum === 1 && q.block > 1 ? "Prev Block" : "Previous";
+    nextBtn.textContent = q.qnum === 20 && q.block < 6 ? "Blk →" : "Next";
+    prevBtn.textContent = q.qnum === 1 && q.block > 1 ? "← Blk" : "Prev";
+
+    const isStarred = Boolean(state.starred[q.id]);
+    if (starBtn && starIcon) {
+      starBtn.classList.toggle("is-starred", isStarred);
+      starBtn.setAttribute("aria-pressed", String(isStarred));
+      starIcon.textContent = isStarred ? "\u2605" : "\u2606";
+    }
+
+    const isMissed = Boolean(state.missed[q.id]);
+    if (missedBtn) {
+      missedBtn.classList.toggle("is-missed", isMissed);
+      missedBtn.setAttribute("aria-pressed", String(isMissed));
+    }
 
     const isDone = Boolean(state.reviewed[q.id]);
     doneBtn.classList.toggle("is-done", isDone);
     doneBtn.setAttribute("aria-pressed", String(isDone));
-    doneLabel.textContent = isDone ? "Reviewed" : "Mark Done";
+    doneLabel.textContent = "Done";
 
     if (restoreScroll) {
       requestAnimationFrame(() => {
@@ -606,32 +635,59 @@
 
   function renderDrawer() {
     const totalDone = Object.values(state.reviewed).filter(Boolean).length;
-    drawerProgress.textContent = `${totalDone} / ${questions.length} reviewed`;
+    const totalStarred = Object.values(state.starred).filter(Boolean).length;
+    const totalMissed = Object.values(state.missed).filter(Boolean).length;
+    drawerProgress.textContent = `${totalDone}/${questions.length} done · ${totalStarred} \u2605 · ${totalMissed} missed`;
+    if (starCountEl) starCountEl.textContent = String(totalStarred);
+    if (missedCountEl) missedCountEl.textContent = String(totalMissed);
 
-    blockTabs.innerHTML = "";
-    for (let b = 1; b <= 6; b++) {
-      const bQs = questions.filter((q) => q.block === b);
-      const bDone = bQs.filter((q) => state.reviewed[q.id]).length;
-      const tab = document.createElement("button");
-      tab.type = "button";
-      tab.className = `block-tab${b === drawerBlock ? " active" : ""}`;
-      tab.innerHTML = `<span>Block ${b}</span><span class="bt-meta">${bDone}/20</span>`;
-      tab.addEventListener("click", () => {
-        drawerBlock = b;
-        renderDrawer();
+    if (drawerFilters) {
+      drawerFilters.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.filter === drawerFilter);
       });
-      blockTabs.appendChild(tab);
+    }
+
+    const showFiltered = drawerFilter !== "all";
+    blockTabs.classList.toggle("hidden", showFiltered);
+    itemGrid.classList.toggle("is-filtered", showFiltered);
+
+    if (!showFiltered) {
+      blockTabs.innerHTML = "";
+      for (let b = 1; b <= 6; b++) {
+        const bQs = questions.filter((q) => q.block === b);
+        const bDone = bQs.filter((q) => state.reviewed[q.id]).length;
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = `block-tab${b === drawerBlock ? " active" : ""}`;
+        tab.innerHTML = `<span>Block ${b}</span><span class="bt-meta">${bDone}/20</span>`;
+        tab.addEventListener("click", () => {
+          drawerBlock = b;
+          renderDrawer();
+        });
+        blockTabs.appendChild(tab);
+      }
     }
 
     itemGrid.innerHTML = "";
-    const bQs = questions.filter((q) => q.block === drawerBlock);
-    for (const q of bQs) {
+    const list = showFiltered
+      ? questions.filter((q) => (drawerFilter === "starred" ? state.starred[q.id] : state.missed[q.id]))
+      : questions.filter((q) => q.block === drawerBlock);
+
+    if (!list.length) {
+      itemGrid.innerHTML = `<div class="grid-empty">${
+        drawerFilter === "starred" ? "No starred questions yet." : "No missed questions marked yet."
+      }</div>`;
+      return;
+    }
+
+    for (const q of list) {
       const cell = document.createElement("button");
       cell.type = "button";
       cell.className = "grid-item";
       const isCurrent = q.block === state.block && q.qnum === state.qnum;
       const ans = state.answers[q.id];
-      if (ans && ans !== q.correct) {
+      const isMissed = Boolean(state.missed[q.id]) || (Boolean(ans) && ans !== q.correct);
+      if (isMissed) {
         cell.classList.add("is-wrong-ans");
       } else if (state.reviewed[q.id] || ans === q.correct) {
         cell.classList.add("is-done");
@@ -640,7 +696,12 @@
 
       const qhl = state.highlights[q.id];
       const hasHl = qhl && ((qhl.stem && qhl.stem.length) || (qhl.expl && qhl.expl.length));
-      cell.innerHTML = `${q.qnum}${hasHl ? '<span class="hl-pip" aria-hidden="true"></span>' : ""}`;
+      const isStarred = Boolean(state.starred[q.id]);
+      const label = showFiltered ? `B${q.block}·${q.qnum}` : String(q.qnum);
+      cell.innerHTML =
+        `${isStarred ? '<span class="star-pip" aria-hidden="true">&#9733;</span>' : ""}` +
+        `${label}` +
+        `${hasHl ? '<span class="hl-pip" aria-hidden="true"></span>' : ""}`;
       cell.addEventListener("click", () => {
         navigateTo(q.block, q.qnum, false);
         closeDrawer();
@@ -805,9 +866,43 @@
   reviewBtn?.addEventListener("click", openDrawer);
   drawerClose?.addEventListener("click", closeDrawer);
   drawerBackdrop?.addEventListener("click", closeDrawer);
+  drawerFilters?.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      drawerFilter = pill.dataset.filter || "all";
+      renderDrawer();
+    });
+  });
 
   prevBtn?.addEventListener("click", () => stepQuestion(-1));
   nextBtn?.addEventListener("click", () => stepQuestion(1));
+
+  starBtn?.addEventListener("click", () => {
+    const q = getCurrentQuestion();
+    if (!q) return;
+    const prevY = contentEl.scrollTop;
+    if (state.starred[q.id]) {
+      delete state.starred[q.id];
+    } else {
+      state.starred[q.id] = true;
+    }
+    state.scrollY = Math.round(prevY);
+    saveState();
+    renderQuestion(true);
+  });
+
+  missedBtn?.addEventListener("click", () => {
+    const q = getCurrentQuestion();
+    if (!q) return;
+    const prevY = contentEl.scrollTop;
+    if (state.missed[q.id]) {
+      delete state.missed[q.id];
+    } else {
+      state.missed[q.id] = true;
+    }
+    state.scrollY = Math.round(prevY);
+    saveState();
+    renderQuestion(true);
+  });
 
   doneBtn?.addEventListener("click", () => {
     const q = getCurrentQuestion();
