@@ -1,0 +1,196 @@
+[
+  {
+    "id": "serum",
+    "tab": "Serum",
+    "heading": "SERUM",
+    "groups": [
+      {
+        "title": "General Chemistry:",
+        "items": [
+          { "sub": "Electrolytes" },
+          { "name": "Sodium (Na<sup>+</sup>)", "search": "sodium na electrolytes", "ref": ["136–146 mEq/L"], "si": ["136–146 mmol/L"], "indent": true },
+          { "name": "Potassium (K<sup>+</sup>)", "search": "potassium k electrolytes", "ref": ["3.5–5.0 mEq/L"], "si": ["3.5–5.0 mmol/L"], "indent": true },
+          { "name": "Chloride (Cl<sup>&minus;</sup>)", "search": "chloride cl electrolytes", "ref": ["95–105 mEq/L"], "si": ["95–105 mmol/L"], "indent": true },
+          { "name": "Bicarbonate (HCO<sub>3</sub><sup>&minus;</sup>)", "search": "bicarbonate hco3 electrolytes", "ref": ["22–28 mEq/L"], "si": ["22–28 mmol/L"], "indent": true },
+          { "name": "Urea nitrogen", "search": "urea nitrogen bun", "ref": ["7–18 mg/dL"], "si": ["2.5–6.4 mmol/L"] },
+          { "name": "Creatinine", "search": "creatinine cr", "ref": ["0.6–1.2 mg/dL"], "si": ["53–106 &mu;mol/L"] },
+          { "name": "Glucose", "search": "glucose blood sugar fasting", "ref": ["Fasting: 70–100 mg/dL", "Random, non-fasting: &lt;140 mg/dL"], "si": ["3.8–5.6 mmol/L", "&lt;7.77 mmol/L"] },
+          { "name": "Calcium", "search": "calcium ca", "ref": ["8.4–10.2 mg/dL"], "si": ["2.1–2.6 mmol/L"] },
+          { "name": "Magnesium (Mg<sup>2+</sup>)", "search": "magnesium mg", "ref": ["1.5–2.0 mg/dL"], "si": ["0.75–1.0 mmol/L"] },
+          { "name": "Phosphorus (inorganic)", "search": "phosphorus phosphate po4", "ref": ["3.0–4.5 mg/dL"], "si": ["1.0–1.5 mmol/L"] }
+        ]
+      },
+      {
+        "title": "Hepatic:",
+        "items": [
+          { "name": "Alanine aminotransferase (ALT)", "search": "alt alanine aminotransferase sgpt liver lft", "ref": ["10–40 U/L"], "si": ["10–40 U/L"] },
+          { "name": "Aspartate aminotransferase (AST)", "search": "ast aspartate aminotransferase sgot liver lft", "ref": ["12–38 U/L"], "si": ["12–38 U/L"] },
+          { "name": "Alkaline phosphatase", "search": "alkaline phosphatase alp liver lft", "ref": ["25–100 U/L"], "si": ["25–100 U/L"] },
+          { "name": "Bilirubin, total // direct", "search": "bilirubin total direct conjugated liver lft", "ref": ["0.1–1.0 mg/dL // 0.0–0.3 mg/dL"], "si": ["2–17 &mu;mol/L // 0–5 &mu;mol/L"] },
+          { "name": "Proteins, total", "search": "proteins total serum", "ref": ["6.0–7.8 g/dL"], "si": ["60–78 g/L"] },
+          { "name": "Albumin", "search": "albumin protein", "ref": ["3.5–5.5 g/dL"], "si": ["35–55 g/L"], "indent": true },
+          { "name": "Globulin", "search": "globulin protein", "ref": ["2.3–3.5 g/dL"], "si": ["23–35 g/L"], "indent": true }
+        ]
+      },
+      {
+        "title": "Other, serum:",
+        "items": [
+          { "name": "Amylase", "search": "amylase pancreas", "ref": ["25–125 U/L"], "si": ["25–125 U/L"] },
+          { "name": "Lipase", "search": "lipase pancreas", "ref": ["13–60 U/L"], "si": ["13–60 U/L"] },
+          { "name": "Creatinine clearance", "search": "creatinine clearance gfr", "ref": ["Male: 97–137 mL/min", "Female: 88–128 mL/min"], "si": ["97–137 mL/min", "88–128 mL/min"] },
+          { "name": "Creatine kinase", "search": "creatine kinase ck cpk", "ref": ["Male: 25–90 U/L", "Female: 10–70 U/L"], "si": ["25–90 U/L", "10–70 U/L"] },
+          { "name": "Lactate dehydrogenase", "search": "lactate dehydrogenase ldh", "ref": ["45–200 U/L"], "si": ["45–200 U/L"] },
+          { "name": "Osmolality", "search": "osmolality serum osm", "ref": ["275–295 mOsmol/kg H<sub>2</sub>O"], "si": ["275–295 mOsmol/kg H<sub>2</sub>O"] },
+          { "name": "Troponin I", "search": "troponin i cardiac mi", "ref": ["&le;0.04 ng/mL"], "si": ["&le;0.04 &mu;g/L"] },
+          { "name": "Uric acid", "search": "uric acid urate gout", "ref": ["3.0–8.2 mg/dL"], "si": ["0.18–0.48 mmol/L"] }
+        ]
+      },
+      {
+        "title": "Lipids:",
+        "items": [
+          { "sub": "Cholesterol" },
+          { "name": "Total", "search": "cholesterol total lipids", "ref": ["Normal: &lt;200 mg/dL", "High: &gt;240 mg/dL"], "si": ["&lt;5.2 mmol/L", "&gt;6.2 mmol/L"], "indent": true },
+          { "name": "HDL", "search": "hdl cholesterol lipids", "ref": ["40–60 mg/dL"], "si": ["1.0–1.6 mmol/L"], "indent": true },
+          { "name": "LDL", "search": "ldl cholesterol lipids", "ref": ["&lt;160 mg/dL"], "si": ["&lt;4.2 mmol/L"], "indent": true },
+          { "name": "Triglycerides", "search": "triglycerides tg lipids", "ref": ["Normal: &lt;150 mg/dL", "Borderline: 151–199 mg/dL"], "si": ["&lt;1.70 mmol/L", "1.71–2.25 mmol/L"] }
+        ]
+      },
+      {
+        "title": "Iron Studies:",
+        "items": [
+          { "name": "Ferritin", "search": "ferritin iron", "ref": ["Male: 20–250 ng/mL", "Female: 10–120 ng/mL"], "si": ["20–250 &mu;g/L", "10–120 &mu;g/L"] },
+          { "name": "Iron", "search": "iron fe", "ref": ["Male: 65–175 &mu;g/dL", "Female: 50–170 &mu;g/dL"], "si": ["11.6–31.3 &mu;mol/L", "9.0–30.4 &mu;mol/L"] },
+          { "name": "Total iron-binding capacity", "search": "total iron-binding capacity tibc", "ref": ["250–400 &mu;g/dL"], "si": ["44.8–71.6 &mu;mol/L"] },
+          { "name": "Transferrin", "search": "transferrin iron", "ref": ["200–360 mg/dL"], "si": ["2.0–3.6 g/L"] }
+        ]
+      },
+      {
+        "title": "Endocrine:",
+        "items": [
+          { "name": "Follicle-stimulating hormone", "search": "fsh follicle stimulating hormone endocrine", "ref": ["Male: 4–25 mIU/mL", "Female: premenopause 4–30 mIU/mL", "midcycle peak 10–90 mIU/mL", "postmenopause 40–250 mIU/mL"], "si": ["4–25 IU/L", "4–30 IU/L", "10–90 IU/L", "40–250 IU/L"] },
+          { "name": "Luteinizing hormone", "search": "lh luteinizing hormone endocrine", "ref": ["Male: 6–23 mIU/mL", "Female: follicular phase 5–30 mIU/mL", "midcycle 75–150 mIU/mL", "postmenopause 30–200 mIU/mL"], "si": ["6–23 IU/L", "5–30 IU/L", "75–150 IU/L", "30–200 IU/L"] },
+          { "name": "Growth hormone - arginine stimulation", "search": "growth hormone gh arginine stimulation endocrine", "ref": ["Fasting: &lt;5 ng/mL", "Provocative stimuli: &gt;7 ng/mL"], "si": ["&lt;5 &mu;g/L", "&gt;7 &mu;g/L"] },
+          { "name": "Prolactin (hPRL)", "search": "prolactin hprl prl endocrine", "ref": ["Male: &lt;17 ng/mL", "Female: &lt;25 ng/mL"], "si": ["&lt;17 &mu;g/L", "&lt;25 &mu;g/L"] },
+          { "name": "Cortisol", "search": "cortisol adrenal cushing endocrine", "ref": ["0800 h: 5–23 &mu;g/dL", "1600 h: 3–15 &mu;g/dL", "2000 h: &lt;50% of 0800 h"], "si": ["138–635 nmol/L", "82–413 nmol/L", "Fraction of 0800 h: &lt;0.50"] },
+          { "name": "TSH", "search": "tsh thyroid stimulating hormone endocrine", "ref": ["0.4–4.0 &mu;U/mL"], "si": ["0.4–4.0 mIU/L"] },
+          { "name": "Triiodothyronine (T<sub>3</sub>) (RIA)", "search": "t3 triiodothyronine thyroid endocrine", "ref": ["100–200 ng/dL"], "si": ["1.5–3.1 nmol/L"] },
+          { "name": "Triiodothyronine (T<sub>3</sub>) resin uptake", "search": "t3 resin uptake thyroid", "ref": ["25%–35%"], "si": ["0.25–0.35"] },
+          { "name": "Thyroxine (T<sub>4</sub>)", "search": "t4 thyroxine thyroid", "ref": ["5–12 &mu;g/dL"], "si": ["64–155 nmol/L"] },
+          { "name": "Free T<sub>4</sub>", "search": "free t4 ft4 thyroxine thyroid", "ref": ["0.9–1.7 ng/dL"], "si": ["12.0–21.9 pmol/L"] },
+          { "name": "Thyroidal iodine (<sup>123</sup>I) uptake", "search": "thyroidal iodine 123i raiu uptake thyroid", "ref": ["8%–30% of administered dose/24 h"], "si": ["0.08–0.30/24 h"] },
+          { "name": "Intact PTH", "search": "pth parathyroid hormone intact calcium", "ref": ["10–60 pg/mL"], "si": ["10–60 ng/L"] },
+          { "name": "17-Hydroxycorticosteroids", "search": "17-hydroxycorticosteroids adrenal steroid", "ref": ["Male: 3.0–10.0 mg/24 h", "Female: 2.0–8.0 mg/24 h"], "si": ["8.2–27.6 &mu;mol/24 h", "5.5–22.0 &mu;mol/24 h"] },
+          { "name": "17-Ketosteroids, total", "search": "17-ketosteroids adrenal androgen", "ref": ["Male: 8–20 mg/24 h", "Female: 6–15 mg/24 h"], "si": ["28–70 &mu;mol/24 h", "21–52 &mu;mol/24 h"] }
+        ]
+      },
+      {
+        "title": "Immunoglobulins:",
+        "items": [
+          { "name": "IgA", "search": "iga immunoglobulin antibody", "ref": ["76–390 mg/dL"], "si": ["0.76–3.90 g/L"], "indent": true },
+          { "name": "IgE", "search": "ige immunoglobulin antibody", "ref": ["0–380 IU/mL"], "si": ["0–380 kIU/L"], "indent": true },
+          { "name": "IgG", "search": "igg immunoglobulin antibody", "ref": ["650–1500 mg/dL"], "si": ["6.5–15.0 g/L"], "indent": true },
+          { "name": "IgM", "search": "igm immunoglobulin antibody", "ref": ["50–300 mg/dL"], "si": ["0.5–3.0 g/L"], "indent": true }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "csf",
+    "tab": "Cerebrospinal",
+    "heading": "CEREBROSPINAL FLUID",
+    "groups": [
+      {
+        "title": "Cerebrospinal Fluid:",
+        "items": [
+          { "name": "Cell count", "search": "csf cell count wbc cerebrospinal fluid", "ref": ["0–5/mm<sup>3</sup>"], "si": ["0–5 &times; 10<sup>6</sup>/L"] },
+          { "name": "Chloride", "search": "csf chloride cerebrospinal fluid", "ref": ["118–132 mEq/L"], "si": ["118–132 mmol/L"] },
+          { "name": "Gamma globulin", "search": "csf gamma globulin cerebrospinal fluid", "ref": ["3%–12% total proteins"], "si": ["0.03–0.12"] },
+          { "name": "Glucose", "search": "csf glucose cerebrospinal fluid", "ref": ["40–70 mg/dL"], "si": ["2.2–3.9 mmol/L"] },
+          { "name": "Pressure", "search": "csf opening pressure cerebrospinal fluid", "ref": ["70–180 mm H<sub>2</sub>O"], "si": ["70–180 mm H<sub>2</sub>O"] },
+          { "name": "Proteins, total", "search": "csf proteins total cerebrospinal fluid", "ref": ["&lt;40 mg/dL"], "si": ["&lt;0.40 g/L"] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "blood",
+    "tab": "Blood",
+    "heading": "BLOOD & HEMATOLOGIC",
+    "groups": [
+      {
+        "title": "Gases, Arterial Blood (Room Air):",
+        "items": [
+          { "name": "P<sub>O2</sub>", "search": "po2 pao2 abg arterial blood gas oxygen", "ref": ["75–105 mm Hg"], "si": ["10.0–14.0 kPa"], "indent": true },
+          { "name": "P<sub>CO2</sub>", "search": "pco2 paco2 abg arterial blood gas carbon dioxide", "ref": ["33–45 mm Hg"], "si": ["4.4–5.9 kPa"], "indent": true },
+          { "name": "pH", "search": "ph abg arterial blood gas acid base", "ref": ["7.35–7.45"], "si": ["[H<sup>+</sup>] 36–44 nmol/L"], "indent": true }
+        ]
+      },
+      {
+        "title": "Complete Blood Count:",
+        "items": [
+          { "name": "Hematocrit", "search": "hematocrit hct cbc", "ref": ["Male: 41%–53%", "Female: 36%–46%"], "si": ["0.41–0.53", "0.36–0.46"] },
+          { "name": "Hemoglobin, blood", "search": "hemoglobin hb hgb cbc", "ref": ["Male: 13.5–17.5 g/dL", "Female: 12.0–16.0 g/dL"], "si": ["135–175 g/L", "120–160 g/L"] },
+          { "name": "Mean corpuscular hemoglobin (MCH)", "search": "mch mean corpuscular hemoglobin cbc", "ref": ["25–35 pg/cell"], "si": ["0.39–0.54 fmol/cell"] },
+          { "name": "Mean corpuscular hemoglobin conc. (MCHC)", "search": "mchc mean corpuscular hemoglobin concentration cbc", "ref": ["31%–36% Hb/cell"], "si": ["4.8–5.6 mmol Hb/L"] },
+          { "name": "Mean corpuscular volume (MCV)", "search": "mcv mean corpuscular volume cbc", "ref": ["80–100 &mu;m<sup>3</sup>"], "si": ["80–100 fL"] },
+          { "sub": "Volume" },
+          { "name": "Plasma", "search": "plasma volume blood", "ref": ["Male: 25–43 mL/kg", "Female: 28–45 mL/kg"], "si": ["0.025–0.043 L/kg", "0.028–0.045 L/kg"], "indent": true },
+          { "name": "Red cell", "search": "red cell volume blood", "ref": ["Male: 20–36 mL/kg", "Female: 19–31 mL/kg"], "si": ["0.020–0.036 L/kg", "0.019–0.031 L/kg"], "indent": true },
+          { "name": "Leukocyte count (WBC)", "search": "wbc leukocyte count white blood cell cbc", "ref": ["4500–11,000/mm<sup>3</sup>"], "si": ["4.5–11.0 &times; 10<sup>9</sup>/L"] },
+          { "name": "Neutrophils, segmented", "search": "neutrophils segmented pmn wbc differential", "ref": ["54%–62%"], "si": ["0.54–0.62"], "indent": true },
+          { "name": "Neutrophils, bands", "search": "neutrophils bands wbc differential", "ref": ["3%–5%"], "si": ["0.03–0.05"], "indent": true },
+          { "name": "Lymphocytes", "search": "lymphocytes wbc differential", "ref": ["25%–33%"], "si": ["0.25–0.33"], "indent": true },
+          { "name": "Monocytes", "search": "monocytes wbc differential", "ref": ["3%–7%"], "si": ["0.03–0.07"], "indent": true },
+          { "name": "Eosinophils", "search": "eosinophils wbc differential", "ref": ["1%–3%"], "si": ["0.01–0.03"], "indent": true },
+          { "name": "Basophils", "search": "basophils wbc differential", "ref": ["0%–0.75%"], "si": ["0.00–0.0075"], "indent": true },
+          { "name": "Platelet count", "search": "platelet plt count cbc", "ref": ["150,000–400,000/mm<sup>3</sup>"], "si": ["150–400 &times; 10<sup>9</sup>/L"] }
+        ]
+      },
+      {
+        "title": "Coagulation:",
+        "items": [
+          { "name": "Partial thromboplastin time (PTT/aPTT) (activated)", "search": "ptt aptt partial thromboplastin time coagulation", "ref": ["25–40 seconds"], "si": ["25–40 seconds"] },
+          { "name": "Prothrombin time (PT)", "search": "pt prothrombin time coagulation", "ref": ["11–15 seconds"], "si": ["11–15 seconds"] },
+          { "name": "D-dimer", "search": "d-dimer ddimer coagulation pe dvt", "ref": ["&le;250 ng/mL"], "si": ["&le;1.4 nmol/L"] }
+        ]
+      },
+      {
+        "title": "Other, Hematologic:",
+        "items": [
+          { "name": "Reticulocyte count", "search": "reticulocyte count retic", "ref": ["0.5%–1.5%"], "si": ["0.005–0.015"] },
+          { "name": "Erythrocyte count (RBC)", "search": "rbc erythrocyte count red blood cell", "ref": ["Male: 4.3–5.9 million/mm<sup>3</sup>", "Female: 3.5–5.5 million/mm<sup>3</sup>"], "si": ["4.3–5.9 &times; 10<sup>12</sup>/L", "3.5–5.5 &times; 10<sup>12</sup>/L"] },
+          { "name": "Erythrocyte sedimentation rate (Westergren)", "search": "esr erythrocyte sedimentation rate westergren", "ref": ["Male: 0–15 mm/h", "Female: 0–20 mm/h"], "si": ["0–15 mm/h", "0–20 mm/h"] },
+          { "name": "CD4+ T-lymphocyte count", "search": "cd4 t-lymphocyte count hiv", "ref": ["&ge;500/mm<sup>3</sup>"], "si": ["&ge;0.5 &times; 10<sup>9</sup>/L"] }
+        ]
+      },
+      {
+        "title": "Endocrine:",
+        "items": [
+          { "name": "Hemoglobin A<sub>1c</sub>", "search": "hba1c hemoglobin a1c diabetes endocrine", "ref": ["&le;6%"], "si": ["&le;42 mmol/mol"] }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "urine",
+    "tab": "Urine and BMI",
+    "heading": "URINE & BMI",
+    "groups": [
+      {
+        "title": "Urine:",
+        "items": [
+          { "name": "Calcium", "search": "urine calcium", "ref": ["100–300 mg/24 h"], "si": ["2.5–7.5 mmol/24 h"] },
+          { "name": "Osmolality", "search": "urine osmolality", "ref": ["50–1200 mOsmol/kg H<sub>2</sub>O"], "si": ["50–1200 mOsmol/kg H<sub>2</sub>O"] },
+          { "name": "Oxalate", "search": "urine oxalate", "ref": ["8–40 &mu;g/mL"], "si": ["90–445 &mu;mol/L"] },
+          { "name": "Proteins, total", "search": "urine proteins total proteinuria", "ref": ["&lt;150 mg/24 h"], "si": ["&lt;0.15 g/24 h"] }
+        ]
+      },
+      {
+        "title": "Body Mass Index (BMI):",
+        "items": [
+          { "name": "Body Mass Index (BMI)", "search": "bmi body mass index weight", "ref": ["Adult: 19–25 kg/m<sup>2</sup>"], "si": ["—"] }
+        ]
+      }
+    ]
+  }
+]

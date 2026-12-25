@@ -5,6 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const blockLabel = $("blockLabel");
   const counterText = $("counterText");
+  const labBtn = $("labBtn");
   const reviewBtn = $("reviewBtn");
   const contentEl = $("content");
   const stemImgWrap = $("stemImgWrap");
@@ -37,12 +38,22 @@
   const importBtn = $("importBtn");
   const importFile = $("importFile");
 
+  const labBackdrop = $("labBackdrop");
+  const labModal = $("labModal");
+  const labClose = $("labClose");
+  const labSearch = $("labSearch");
+  const labTabs = $("labTabs");
+  const labColTitle = $("labColTitle");
+  const labBody = $("labBody");
+
   const lightbox = $("lightbox");
   const lightboxImg = $("lightboxImg");
   const lightboxClose = $("lightboxClose");
   const toastEl = $("toast");
 
   let questions = [];
+  let labsData = [];
+  let activeLabTab = "serum";
   let drawerBlock = 1;
   let pendingSelection = null; // { zone, start, end }
   let activeMarkToRemove = null; // { zone, index }
@@ -331,7 +342,28 @@
       html += `<div class="expl-subhead" style="margin-top:0">Key Takeaway</div><div class="takeaway-box">${q.takeawayHtml}</div>`;
     }
     if (q.explanationHtml) {
-      html += `<div class="expl-subhead">Explanation</div>${q.explanationHtml}`;
+      // Extract any explanation images so they appear right after Key Takeaway and before Explanation text
+      const tmp = document.createElement("div");
+      tmp.innerHTML = q.explanationHtml;
+      const imgs = Array.from(tmp.querySelectorAll("img"));
+      let mediaHtml = "";
+      if (imgs.length) {
+        mediaHtml = imgs
+          .map((img) => {
+            const parent = img.parentElement;
+            const out = img.outerHTML;
+            img.remove();
+            if (parent && parent !== tmp && !parent.textContent.trim() && !parent.querySelector("img")) {
+              parent.remove();
+            }
+            return out;
+          })
+          .join("");
+      }
+      if (mediaHtml) {
+        html += `<div class="expl-media">${mediaHtml}</div>`;
+      }
+      html += `<div class="expl-subhead">Explanation</div>${tmp.innerHTML}`;
     }
     if (q.wrongChoices && q.wrongChoices.length) {
       html += `<div class="expl-subhead">Why the Other Choices Are Wrong</div>`;
@@ -576,6 +608,104 @@
     }
   }
 
+  // ---------- USMLE Lab Values Modal ----------
+  async function ensureLabsLoaded() {
+    if (labsData.length) return;
+    try {
+      const resp = await fetch("./data/labs.json");
+      if (resp.ok) labsData = await resp.json();
+    } catch (_) {}
+  }
+
+  async function openLabs() {
+    closeDrawer();
+    labBackdrop.classList.remove("hidden");
+    labModal.classList.remove("hidden");
+    await ensureLabsLoaded();
+    renderLabTabs();
+    renderLabs();
+  }
+
+  function closeLabs() {
+    labBackdrop.classList.add("hidden");
+    labModal.classList.add("hidden");
+  }
+
+  function renderLabTabs() {
+    labTabs.innerHTML = "";
+    for (const sec of labsData) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `lab-tab${sec.id === activeLabTab ? " active" : ""}`;
+      btn.textContent = sec.tab;
+      btn.addEventListener("click", () => {
+        activeLabTab = sec.id;
+        labSearch.value = "";
+        renderLabTabs();
+        renderLabs();
+        labBody.scrollTop = 0;
+      });
+      labTabs.appendChild(btn);
+    }
+  }
+
+  function renderLabEntryRow(item) {
+    const refHtml = (item.ref || []).map((line) => `<span>${line}</span>`).join("");
+    const siHtml = (item.si || []).map((line) => `<span>${line}</span>`).join("");
+    const cls = `lab-entry${item.indent ? " no-sep" : ""}`;
+    const nameCls = `lab-name${item.indent ? " indented" : ""}`;
+    return `<div class="${cls}"><div class="${nameCls}">${item.name}</div><div class="lab-vals">${refHtml}</div><div class="lab-vals">${siHtml}</div></div>`;
+  }
+
+  function renderLabs() {
+    if (!labsData.length) {
+      labBody.innerHTML = `<div class="lab-empty">Loading lab values...</div>`;
+      return;
+    }
+
+    const q = (labSearch.value || "").trim().toLowerCase();
+    if (q) {
+      // Search across ALL 4 USMLE sections so you never have to guess the tab
+      labColTitle.textContent = "RESULTS";
+      let html = "";
+      let totalHits = 0;
+      for (const sec of labsData) {
+        let secHtml = "";
+        for (const grp of sec.groups) {
+          const matches = grp.items.filter((it) => {
+            if (it.sub) return false;
+            const hay = `${it.name} ${it.search || ""} ${grp.title} ${sec.tab}`.toLowerCase();
+            return hay.includes(q);
+          });
+          if (matches.length) {
+            totalHits += matches.length;
+            secHtml += `<div class="lab-group-title">${sec.tab} &middot; ${grp.title}</div>`;
+            secHtml += matches.map((it) => renderLabEntryRow({ ...it, indent: false })).join("");
+          }
+        }
+        html += secHtml;
+      }
+      labBody.innerHTML = totalHits ? html : `<div class="lab-empty">No lab values matching "${escapeHtml(labSearch.value.trim())}"</div>`;
+      return;
+    }
+
+    const sec = labsData.find((s) => s.id === activeLabTab) || labsData[0];
+    if (!sec) return;
+    labColTitle.textContent = sec.heading;
+    let html = "";
+    for (const grp of sec.groups) {
+      html += `<div class="lab-group-title">${grp.title}</div>`;
+      for (const it of grp.items) {
+        if (it.sub) {
+          html += `<div class="lab-sub">${it.sub}</div>`;
+        } else {
+          html += renderLabEntryRow(it);
+        }
+      }
+    }
+    labBody.innerHTML = html;
+  }
+
   // ---------- Lightbox ----------
   function openLightbox(src, alt) {
     lightboxImg.src = src;
@@ -628,6 +758,11 @@
   }
 
   // ---------- Event Wiring ----------
+  labBtn.addEventListener("click", openLabs);
+  labClose.addEventListener("click", closeLabs);
+  labBackdrop.addEventListener("click", closeLabs);
+  labSearch.addEventListener("input", renderLabs);
+
   reviewBtn.addEventListener("click", openDrawer);
   drawerClose.addEventListener("click", closeDrawer);
   drawerBackdrop.addEventListener("click", closeDrawer);
@@ -736,11 +871,12 @@
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     if (e.key === "Escape") {
       closeLightbox();
+      closeLabs();
       closeDrawer();
       hideHlBar();
-    } else if (e.key === "ArrowLeft" && drawer.classList.contains("hidden")) {
+    } else if (e.key === "ArrowLeft" && drawer.classList.contains("hidden") && labModal.classList.contains("hidden")) {
       stepQuestion(-1);
-    } else if (e.key === "ArrowRight" && drawer.classList.contains("hidden")) {
+    } else if (e.key === "ArrowRight" && drawer.classList.contains("hidden") && labModal.classList.contains("hidden")) {
       stepQuestion(1);
     }
   });
