@@ -854,6 +854,7 @@ mark.hl.hl-focus {
 }
 
 .lab-head {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -884,6 +885,7 @@ mark.hl.hl-focus {
 }
 
 .lab-search-wrap {
+  flex: 0 0 auto;
   padding: 0 14px 10px;
 }
 
@@ -908,6 +910,7 @@ mark.hl.hl-focus {
 }
 
 .lab-tabs {
+  flex: 0 0 auto;
   display: flex;
   gap: 0;
   padding: 0 14px;
@@ -952,6 +955,7 @@ mark.hl.hl-focus {
 }
 
 .lab-col-head {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: 1.15fr 1fr 0.95fr;
   gap: 8px;
@@ -965,6 +969,7 @@ mark.hl.hl-focus {
 
 .lab-body {
   flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 4px 14px 18px;
