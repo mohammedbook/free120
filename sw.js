@@ -1,9 +1,9 @@
-const CACHE_NAME = "free120-nbme-v2";
+const CACHE_NAME = "free120-nbme-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=2",
+  "./app.js?v=2",
   "./manifest.json",
   "./data/questions.json",
   "./assets/icon.svg",
@@ -37,9 +37,9 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".js");
 
   if (isAppShell) {
-    // Network-first for app shell so updates show immediately while still working offline
+    // Network-first (revalidating HTTP cache) so updates show immediately while still working offline
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-cache" })
         .then((res) => {
           if (res && res.status === 200) {
             const clone = res.clone();
